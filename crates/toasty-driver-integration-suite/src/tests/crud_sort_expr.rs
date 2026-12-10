@@ -12,7 +12,7 @@ use toasty_core::{
 struct User {
     #[key]
     #[auto]
-    id: i64,
+    id: u64,
 
     name: String,
 
@@ -27,12 +27,12 @@ struct User {
 struct Profile {
     #[key]
     #[auto]
-    id: i64,
+    id: u64,
 
     rank: i64,
 
     #[unique]
-    user_id: Option<i64>,
+    user_id: Option<u64>,
 
     #[belongs_to(key = user_id, references = id)]
     user: toasty::Deferred<Option<User>>,
@@ -42,14 +42,14 @@ struct Profile {
 struct Post {
     #[key]
     #[auto]
-    id: i64,
+    id: u64,
 
     title: String,
 
     published_at: Option<i64>,
 
     #[index]
-    user_id: i64,
+    user_id: u64,
 
     #[belongs_to(key = user_id, references = id)]
     user: toasty::Deferred<User>,
@@ -62,12 +62,12 @@ struct Post {
 struct Comment {
     #[key]
     #[auto]
-    id: i64,
+    id: u64,
 
     body: String,
 
     #[index]
-    post_id: Option<i64>,
+    post_id: Option<u64>,
 
     #[belongs_to(key = post_id, references = id)]
     post: toasty::Deferred<Option<Post>>,
