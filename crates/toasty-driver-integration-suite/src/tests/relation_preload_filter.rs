@@ -446,3 +446,30 @@ pub async fn preload_belongs_to_with_contradictory_filter(test: &mut Test) -> Re
 
     Ok(())
 }
+
+/// Including a relation on a query filtered by an empty `IN` list returns no
+/// rows, for a `belongs_to` and a `has_many` include.
+#[driver_test(scenario(crate::scenarios::has_many_belongs_to::id_uuid))]
+pub async fn preload_with_empty_in_list(test: &mut Test) -> Result<()> {
+    let mut db = setup(test).await;
+
+    toasty::create!(User::[{ name: "alice", todos: [{ title: "x" }] }])
+        .exec(&mut db)
+        .await?;
+
+    test.log().clear();
+    let todos: Vec<Todo> = Todo::filter(Todo::fields().id().in_list(Vec::<uuid::Uuid>::new()))
+        .include(Todo::fields().user())
+        .exec(&mut db)
+        .await?;
+    assert!(todos.is_empty());
+
+    let users: Vec<User> = User::filter(User::fields().id().in_list(Vec::<uuid::Uuid>::new()))
+        .include(User::fields().todos())
+        .exec(&mut db)
+        .await?;
+    assert!(users.is_empty());
+    assert!(test.log().is_empty());
+
+    Ok(())
+}
